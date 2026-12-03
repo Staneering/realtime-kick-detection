@@ -29,4 +29,6 @@ Thumbs.db
 *.zip
 *.tar.gz
 *.parquet
+# bundled test/validation splits (the GUI needs them)
+!output_v2/data/**/*.parquet
 *.h5
