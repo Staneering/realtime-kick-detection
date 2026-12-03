@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-ROOT = Path(r"C:\Users\HomePC\Documents\kick_detection_competition")
+ROOT = Path(__file__).resolve().parents[1]
 
 # ---- data -----------------------------------------------------------------
 DATA_V2 = ROOT / "output_v2" / "data"
