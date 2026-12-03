@@ -3,6 +3,8 @@
 Two-stage classifier that tells a real well kick from a look-alike transient in
 1 Hz drilling telemetry, plus a Streamlit GUI for exercising every capability.
 
+**Live demo:** [huggingface.co/spaces/StanleyO/kick-detection-gui](https://huggingface.co/spaces/StanleyO/kick-detection-gui)
+
 ## Quick start
 
 ```bash
