@@ -1,0 +1,68 @@
+{
+  "validation": {
+    "n_sequences": 150,
+    "n_kick_events": 73,
+    "event_recall": 1.0,
+    "missed_events": 0,
+    "median_ttd_in_s": 47.0,
+    "p90_ttd_in_s": 77.6,
+    "median_ttd_any_s": 48.0,
+    "fired_early_frac": 0.0,
+    "false_alarms_per_h_normal": 1.250770150138743,
+    "false_alarms_per_h_operational": 1.0,
+    "n_alarms_normal": 75,
+    "n_alarms_transient": 0,
+    "normal_hours": 59.963055555555556,
+    "total_hours": 75.0,
+    "event_recall_ci": [
+      1.0,
+      1.0
+    ],
+    "median_ttd_in_s_ci": [
+      39.0,
+      52.0
+    ],
+    "false_alarms_per_h_operational_ci": [
+      0.8266666666666667,
+      1.2
+    ],
+    "kick_fire_rate": 1.0,
+    "transient_fire_rate": 0.0,
+    "gap": 1.0,
+    "split": "validation (threshold selection set)",
+    "threshold": 0.94378562017077
+  },
+  "test": {
+    "n_sequences": 150,
+    "n_kick_events": 73,
+    "event_recall": 1.0,
+    "missed_events": 0,
+    "median_ttd_in_s": 44.0,
+    "p90_ttd_in_s": 74.39999999999999,
+    "median_ttd_any_s": 44.0,
+    "fired_early_frac": 0.0,
+    "false_alarms_per_h_normal": 1.3165874276085234,
+    "false_alarms_per_h_operational": 1.0533333333333332,
+    "n_alarms_normal": 79,
+    "n_alarms_transient": 0,
+    "normal_hours": 60.00361111111111,
+    "total_hours": 75.0,
+    "event_recall_ci": [
+      1.0,
+      1.0
+    ],
+    "median_ttd_in_s_ci": [
+      42.0,
+      49.5
+    ],
+    "false_alarms_per_h_operational_ci": [
+      0.8666666666666667,
+      1.2533333333333334
+    ],
+    "kick_fire_rate": 1.0,
+    "transient_fire_rate": 0.0,
+    "gap": 1.0,
+    "split": "test (held out)",
+    "threshold": 0.94378562017077
+  }
+}

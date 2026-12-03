@@ -1,0 +1,4 @@
+split,path,files,rows,sequences,columns,has_labels,size_mb,read_example
+train,data/train,28,1260000,700,26,True,44.5,pd.read_parquet('data/train/*.parquet')
+validation,data/validation,6,270000,150,26,True,9.5,pd.read_parquet('data/validation/*.parquet')
+test,data/test,6,270000,150,26,False,9.6,pd.read_parquet('data/test/*.parquet')

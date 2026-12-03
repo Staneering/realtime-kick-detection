@@ -1,0 +1,3 @@
+detector,threshold,event_recall,median_ttd_in_s,p90_ttd_in_s,false_alarms_per_h_operational,false_alarms_per_h_normal,n_alarms_normal,n_alarms_transient,kick_fire_rate,transient_fire_rate,discrimination_gap_pts
+single-stage,0.986352,1.0,62.0,107.0,1.0,0.6337235427369631,38,37,1.0,1.0,0.0
+two-stage cascade,0.94378562017077,1.0,47.0,77.6,1.0,1.250770150138743,75,0,1.0,0.0,100.0

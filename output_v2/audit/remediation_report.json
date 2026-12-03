@@ -1,0 +1,46 @@
+{
+  "dropped_columns": [
+    "BTBR",
+    "FlowDiff"
+  ],
+  "splits": {
+    "train": {
+      "sequences": 700,
+      "rows": 1260000,
+      "columns_kept": 26,
+      "missing_value_pct": 0.3017,
+      "parquet_parts": 28
+    },
+    "validation": {
+      "sequences": 150,
+      "rows": 270000,
+      "columns_kept": 26,
+      "missing_value_pct": 0.2988,
+      "parquet_parts": 6
+    },
+    "test": {
+      "sequences": 150,
+      "rows": 270000,
+      "columns_kept": 25,
+      "missing_value_pct": 0.3012,
+      "parquet_parts": 6
+    }
+  },
+  "overall_missing_value_pct": 0.3012,
+  "total_rows": 1800000,
+  "noise_model": {
+    "white_noise_frac_of_std": [
+      0.001,
+      0.005
+    ],
+    "drift_frac_of_std": [
+      0.002,
+      0.01
+    ],
+    "missing_frac": [
+      0.001,
+      0.005
+    ],
+    "seed_rule": "numpy default_rng(sequence_id * 1009 + 7777)"
+  }
+}

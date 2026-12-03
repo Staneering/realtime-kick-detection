@@ -1,0 +1,5 @@
+held_out_family,n_sequences,transient_windows,windows_alarmed,transient_alarm_rate,any_alarm_rate,stage1_assign_normal_kick_transient,n_train_sequences,fit_seconds
+OpTransient,9,1759,240,0.13644115974985788,0.014876543209876544,1367/272/120,658,106.2
+PitFluctuation,10,2388,221,0.09254606365159129,0.012388888888888889,1797/329/262,655,134.2
+PumpSurge,10,1703,1,0.0005871990604815032,5.555555555555556e-05,1010/18/675,651,178.7
+SensorSpike,8,544,0,0.0,0.0,484/16/44,661,138.8

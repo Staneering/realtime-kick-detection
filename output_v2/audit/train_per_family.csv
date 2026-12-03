@@ -1,0 +1,15 @@
+scenario_type,sequences,kick_windows,kick_fired,transient_windows,transient_fired,rows
+FalseAlarm_OpTransient,13,5,5,4,0,23400
+FalseAlarm_PitFluctuation,11,5,5,1,0,19800
+FalseAlarm_PumpSurge,11,6,6,4,0,19800
+FalseAlarm_SensorSpike,6,3,3,2,0,10800
+LargeKick_Deep,9,4,4,0,0,16200
+LargeKick_Mid,8,7,7,0,0,14400
+ModerateKick_Deep,7,3,3,3,0,12600
+ModerateKick_Mid,10,5,5,4,0,18000
+Normal_Deep,12,4,4,5,0,21600
+Normal_Mid,22,9,9,9,0,39600
+Normal_Shallow,11,9,9,1,0,19800
+SevereKick_Deep,8,3,3,1,0,14400
+SmallKick_Mid,10,4,4,3,0,18000
+SmallKick_Shallow,12,6,6,1,0,21600

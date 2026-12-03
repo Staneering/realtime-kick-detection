@@ -1,0 +1,27 @@
+field,dtype,unit,sensor_resolution,description
+timestamp_s,integer,"Seconds from sequence start (0-1799). 1 Hz sampling, Nyquist 0.5 Hz.",,"Seconds from sequence start (0-1799). 1 Hz sampling, Nyquist 0.5 Hz."
+Sequence_ID,integer,"Unique drilling sequence identifier. 1000 sequences, 1800 rows each.",,integer
+BDepth,float,ft,0.01,"Bit depth in ft. Constant within a sequence, so it carries no within-sequence information."
+CircFlow,float,flow unit,0.001,Circulation flow channel.
+FRate,float,spm,0.01,Pump rate channel.
+FDensity,float,ppg,0.01,Mud density channel.
+SMSpeed,float,rpm,0.01,Surface/mechanical speed channel.
+BSize,float,in,0.001,Bit / bore size channel.
+MVis,float,cP,0.1,Mud viscosity channel.
+FPress,float,psi,1.0,Standpipe / flow pressure channel.
+DPPress,float,psi,1.0,Differential pressure channel.
+CPress,float,psi,1.0,Circulation pressure channel.
+FIn,float,flow unit,0.001,Flow-in channel. Near-flat (std 0.0062): the expected return rate.
+FOut,float,flow unit,0.001,Flow-out channel. STRONGEST single predictor (AUC 0.861). See leakage_decision.md.
+RoPen,float,ft/hr,0.1,Rate of penetration channel.
+WoBit,float,daf,1.0,Weight-on-bit / torque channel.
+HLoad,float,lbs,1.0,Hook-load channel.
+WBoPress,float,psi,1.0,Wellbore pressure channel.
+MPS1,float,aux,0.01,Auxiliary mechanical pressure sensor 1.
+MPS2,float,aux,0.01,Auxiliary mechanical pressure sensor 2.
+MPS3,float,aux,0.01,Auxiliary mechanical pressure sensor 3.
+AMTD,float,aux,0.01,Auxiliary mud / drilling telemetry channel.
+ATMPV,float,aux,0.01,Auxiliary telemetry channel.
+ATMYP,float,aux,0.01,Auxiliary telemetry channel.
+STP,float,psi,1.0,Standpipe-style pressure channel.
+Event_Label,integer,,,"0 = normal, 1 = real kick, 2 = false alarm. Hidden in the test split."
