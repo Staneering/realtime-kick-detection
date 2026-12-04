@@ -32,8 +32,11 @@ from .model import SCORE_COL, KickDetector, _json_default
 
 ARTIFACT = C.MODEL_DIR / "kick_detector_v1.joblib"
 CARD = C.MODEL_DIR / "MODEL_CARD.md"
-CURVE = C.ROOT / "output_v2" / "audit" / "train_threshold_curve.csv"
-FAM = C.ROOT / "output_v2" / "audit" / "train_per_family.csv"
+# Named for the split each table is actually computed on. Both used to say
+# "train": the curve comes from select_threshold(va, ...) and the family table
+# from per_family(te), so neither described the training split at all.
+CURVE = C.ROOT / "output_v2" / "audit" / "validation_threshold_curve.csv"
+FAM = C.ROOT / "output_v2" / "audit" / "test_per_family.csv"
 
 
 def main() -> None:

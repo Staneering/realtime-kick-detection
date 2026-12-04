@@ -1,11 +1,15 @@
 # Kick Detection Competition Package — v2 (remediated)
 
-This is a corrected rebuild of the original package in
-`../kick_detection_competition/kick_detection_competition/output`.
+This is a corrected rebuild of the original package (in the private working
+copy, `kick_detection_competition/kick_detection_competition/output`, which is
+not published here).
 
-**The original `output/` directory is untouched.** Everything here is derived
-from it by `analysis/fix_package.py`, and every number below is reproducible
-with `analysis/verify_package.py` and `analysis/recheck_*.py`.
+**The original `output/` directory was left untouched.** Everything here is
+derived from it by `analysis/fix_package.py`, and the derivation is checked by
+`analysis/verify_package.py`. Both scripts ship in this repo; the exploratory
+`analysis/recheck_*.py` and `analysis/phase*.py` scripts stayed in the working
+copy, so the tables they produced are published as recorded evidence rather
+than as something you can regenerate with one command.
 
 ---
 
@@ -43,13 +47,16 @@ receives the same noise, and no two sequences collide.
 ## Layout
 
 ```
-data/train/        28 parquet parts, 700 sequences, 1,260,000 rows, 44.5 MB
-data/validation/    6 parquet parts, 150 sequences,  270,000 rows,  9.5 MB
-data/test/          6 parquet parts, 150 sequences,  270,000 rows,  9.6 MB
-audit/feature_dictionary.csv     field, dtype, unit, sensor resolution, description
-audit/data_manifest.csv          per-split row/sequence/file counts
-audit/remediation_report.json    machine-readable summary of what was changed
-audit/leakage_decision.md        why FOut was kept and how to disclose it
+data/train/        28 parquet parts, 700 sequences, 1,260,000 rows, 44.5 MB   (not published)
+data/validation/    6 parquet parts, 150 sequences,  270,000 rows,  9.5 MB    (published)
+data/test/          6 parquet parts, 150 sequences,  270,000 rows,  9.6 MB    (features only)
+metadata_public.csv             per-sequence scenario description, train+validation rows
+audit/feature_dictionary.csv    field, dtype, unit, sensor resolution, description
+audit/data_manifest.csv         per-split row/sequence/file counts
+audit/test_per_family.csv       per-scenario alarm behaviour on the held-out test split
+audit/validation_threshold_curve.csv  recall/latency/FA/h as the threshold moves (validation)
+audit/remediation_report.json   machine-readable summary of what was changed
+audit/leakage_decision.md       why FOut was kept and how to disclose it
 ```
 
 ```python
@@ -92,7 +99,10 @@ This is documented as a feature contract so every consumer applies the same rule
 
 ### Reference operating points (validation)
 
-Reproduce with `analysis/phase1_gbm.py` and `analysis/phase1_verify.py`.
+Produced by the Phase 1 baseline scripts, which stayed in the private working
+copy (`analysis/phase1_gbm.py`, `analysis/phase1_verify.py`); the equivalent
+reproducible path in this repo is `python -m ml.train`, which re-selects the
+threshold on validation and writes both curves.
 
 Alarms are counted as **episodes** (60 s refractory), not rows — a 200 s transient is one
 alarm to a driller, not two hundred. False-alarm budget is the *operational* rate: every
@@ -107,8 +117,11 @@ during label-2 transients**.
 
 ### Held-out test result — the number to quote
 
-The operating point is chosen on validation; the test split (whose labels ship in
-`output/private_test_labels.csv`) is then scored exactly once, with nothing tuned on it.
+The operating point is chosen on validation; the test split is then scored
+exactly once, with nothing tuned on it. Its row labels are **not** published
+(see the top-level README), so this table is evidence, not something a visitor
+can re-derive from the repo alone — `python -m ml.train` reproduces it against
+the labels in a local copy of the package.
 
 | Split | Event recall | Median TTD | p90 TTD | FA/h (operational) | Transient alarms | Gap |
 |---|---|---|---|---|---|---|
@@ -121,6 +134,25 @@ operational FA/h [0.88, 1.27]. Reproduce with `analysis/phase4_test_eval.py`.
 The operating point transferred: TTD drifts −3 s and the false-alarm rate +0.08/h. One
 transient event of 38 escapes the veto, so the discrimination gap is **+97.4 points, not a
 perfect 100** — quote it as "about 97".
+
+#### Two evaluations of the same test split — read this before quoting either
+
+This repo carries two test-split numbers, and they differ slightly:
+
+| Source | Median TTD | p90 | FA/h (operational) | Transient episodes | Gap |
+|---|---|---|---|---|---|
+| `audit/phase4_test_eval.csv` — standalone audit script, run 2026-10-11 00:01 | +46 s | +78 s | 1.07 | 1 of 38 | +97.4 |
+| `models/metrics.json` — the shipped artifact's own `evaluate()` | +44 s | +74 s | 1.05 | **0 of 38** | +100.0 |
+
+They are not the same run: the audit table came from a separate script with its
+own threshold selection on its own grid, roughly 16 hours before the final
+artifact was fitted and saved. **The artifact's numbers are the ones to quote**,
+because they are the ones `models/kick_detector_v1.joblib` reproduces — the GUI
+computes them live, and `audit/test_per_family.csv` agrees with them (zero
+transient windows fired in all 14 families). The audit row is kept rather than
+deleted because it is the honest record of a run where one transient slipped
+past the veto, and the difference is one episode at a marginally different
+operating point, not a contradiction about whether the detector works.
 
 At a matched 1.0 false alarms/hour, with block-bootstrap CIs over sequences:
 

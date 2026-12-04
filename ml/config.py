@@ -12,9 +12,22 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # ---- data -----------------------------------------------------------------
 DATA_V2 = ROOT / "output_v2" / "data"
-ORIG_OUTPUT = (ROOT / "kick_detection_competition" /
-               "kick_detection_competition" / "output")
 MODEL_DIR = ROOT / "models"
+
+# Two provenance files, both resolved inside the repo so a checkout runs
+# anywhere. The competition package they came from is NOT required.
+#
+#   metadata_public.csv  - per-sequence scenario descriptions for train and
+#                          validation only. The upstream metadata.csv also
+#                          describes the held-out test sequences, so publishing
+#                          it would publish the answer key; the test rows are
+#                          withheld here and the exclusion is documented in
+#                          output_v2/README.md.
+#   private_test_labels.csv - row-level test labels. Never shipped. If a local
+#                          checkout has one, the GUI picks it up and unlocks the
+#                          test split; without it the app still runs.
+METADATA_CSV = ROOT / "output_v2" / "metadata_public.csv"
+TEST_LABELS_CSV = ROOT / "output_v2" / "private_test_labels.csv"
 
 ROWS_PER_SEQ = 1800
 SAMPLE_RATE_HZ = 1.0

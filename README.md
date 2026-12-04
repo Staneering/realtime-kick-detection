@@ -3,7 +3,7 @@
 Two-stage classifier that tells a real well kick from a look-alike transient in
 1 Hz drilling telemetry, plus a Streamlit GUI for exercising every capability.
 
-**Live demo:** [huggingface.co/spaces/StanleyO/kick-detection-gui](https://huggingface.co/spaces/StanleyO/kick-detection-gui)
+**Live demo:** [kick-detection-gui.streamlit.app](https://kick-detection-gui.streamlit.app)
 
 ## Quick start
 
@@ -13,10 +13,20 @@ streamlit run app.py               # launch the GUI                          (~2
 ```
 
 `models/kick_detector_v1.joblib` ships trained, so the GUI and scoring work
-out of the box. The training splits (`output_v2/data/{train,validation,test}`)
-are not committed to keep the repo light — drop them into that layout to
-retrain. `output_v2/results/` and `output_v2/audit/` carry the evaluation
-tables, ablations and the leakage-audit evidence behind the numbers above.
+out of the box. What is and isn't committed under `output_v2/data/`:
+
+| Split | Features | Row labels | Why |
+|---|---|---|---|
+| `train/` | ✗ | ✗ | 44 MB; the model that used it ships, so retraining is the only reason to want it |
+| `validation/` | ✓ | ✓ | threshold was selected here, so nothing is compromised by showing it |
+| `test/` | ✓ | **✗** | the claim about this split is that nothing was tuned on it — publishing its answer key would undercut that, and the app offers only splits it can actually score |
+
+Per-sequence scenario descriptions ship as `output_v2/metadata_public.csv`,
+with the 150 test rows removed for the same reason. Drop the original
+`private_test_labels.csv` in beside it and the test split unlocks locally.
+
+`output_v2/results/` and `output_v2/audit/` carry the evaluation tables,
+ablations and the leakage-audit evidence behind the numbers above.
 
 ## Results
 

@@ -231,8 +231,12 @@ class KickDetector:
         client whether the detector is quiet on look-alike disturbances.
         """
         j = self.score_with_keys(df)
-        md = D.load_metadata()[["scenario_type", "kick_type", "false_alarm_type"]]
-        j = j.join(md, on="Sequence_ID", how="left")
+        md = D.load_metadata()[["Sequence_ID", "scenario_type", "kick_type",
+                                "false_alarm_type"]]
+        # merge, not join: `join(..., on=)` matches against the RIGHT frame's
+        # index, which silently paired each sequence with its neighbour's
+        # scenario family.
+        j = j.merge(md, on="Sequence_ID", how="left")
         if "alarm" not in j:
             j["alarm"] = j[SCORE_COL] > (0.0 if self.threshold_ is None else self.threshold_)
         rows = []

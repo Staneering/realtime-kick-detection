@@ -83,6 +83,10 @@ def score_split(path_str: str, stamp: str, split: str) -> pd.DataFrame:
 def sequence_index(split: str) -> pd.DataFrame:
     df = load_split_cached(split)
     md = metadata_cached()
+    if "Event_Label" not in df.columns:
+        raise RuntimeError(
+            f"split {split!r} has no Event_Label and should not have been offered; "
+            f"check ml.data.available_splits().")
     g = df.groupby("Sequence_ID", as_index=False).agg(
         kick_rows=("Event_Label", lambda s: int((s == 1).sum())),
         transient_rows=("Event_Label", lambda s: int((s == 2).sum())),
@@ -186,8 +190,8 @@ def per_family_table(scored: pd.DataFrame) -> pd.DataFrame:
     Separated from `KickDetector.per_family` so the GUI can re-slice at any
     threshold without re-scoring 270,000 rows each time the slider moves.
     """
-    md = metadata_cached()[["scenario_type"]]
-    j = scored.join(md, on="Sequence_ID", how="left")
+    md = metadata_cached()[["Sequence_ID", "scenario_type"]]
+    j = scored.merge(md, on="Sequence_ID", how="left")
     rows = []
     for fam, g in j.groupby("scenario_type", dropna=True):
         k = g[g.Event_Label == 1].groupby("Sequence_ID")["alarm"].any()
@@ -198,10 +202,14 @@ def per_family_table(scored: pd.DataFrame) -> pd.DataFrame:
             "kick_windows": int(k.size), "kick_fired": int(k.sum()),
             "transient_windows": int(t.size), "transient_fired": int(t.sum()),
         })
+    columns = ["scenario_type", "sequences", "kick_windows", "kick_fired",
+               "transient_windows", "transient_fired", "kick_rate", "transient_rate"]
+    if not rows:                      # no scenario metadata in this checkout
+        return pd.DataFrame(columns=columns)
     fam_df = pd.DataFrame(rows).sort_values("scenario_type").reset_index(drop=True)
     fam_df["kick_rate"] = (fam_df.kick_fired / fam_df.kick_windows).fillna(0.0)
     fam_df["transient_rate"] = (fam_df.transient_fired / fam_df.transient_windows).fillna(0.0)
-    return fam_df
+    return fam_df[columns]
 
 
 @st.cache_data(show_spinner=False)
@@ -256,10 +264,21 @@ MODEL = load_model(str(ARTIFACT), STAMP)
 
 with st.sidebar:
     st.header("Controls")
-    split = st.selectbox("Data split", ["validation", "test", "train"],
-                         index=0,
+    SPLITS = D.available_splits()
+    if not SPLITS:
+        st.error("No scored split found under `output_v2/data/`. The demo needs at "
+                 "least the validation parquet.")
+        st.stop()
+    split = st.selectbox("Data split", SPLITS, index=0,
                          help="validation chose the threshold; test is held out. "
-                              "train is here for inspection only.")
+                              "train is here for inspection only. Only splits whose "
+                              "labels exist in this checkout are offered.")
+    if "test" not in SPLITS:
+        st.caption("`test` is scored once and its row labels are **not** published, so "
+                   "it is not interactive here — see its numbers on **Overview** and in "
+                   "`output_v2/results/`, `output_v2/audit/phase4_test_eval.csv`.")
+    elif "train" not in SPLITS:
+        st.caption("`train` parquet is not published; `validation` and `test` are.")
     base_thr = float(MODEL.threshold_ if MODEL.threshold_ is not None else 0.5)
     threshold = st.slider("Operating threshold", 0.0, 1.0, base_thr, 0.001,
                           format="%.5f",
@@ -541,26 +560,32 @@ with tab_family:
 
     fam = per_family_cached(STAMP, split, threshold)
 
-    fig = go.Figure()
-    fig.add_trace(go.Bar(x=fam.scenario_type, y=fam.kick_rate, name="kick windows alarmed",
-                         marker_color="#1f4e9c"))
-    fig.add_trace(go.Bar(x=fam.scenario_type, y=fam.transient_rate,
-                         name="transient windows alarmed", marker_color="#e68c00"))
-    fig.update_layout(height=420, barmode="group", xaxis_title="", yaxis_title="share alarmed",
-                      xaxis_tickangle=-35, legend=dict(orientation="h", y=1.14))
-    st.plotly_chart(fig, width='stretch')
-    st.dataframe(fam, width='stretch', hide_index=True)
+    if fam.empty:
+        st.info("No scenario metadata for this split in this checkout, so families "
+                "cannot be grouped here. The held-out per-family table is in "
+                "`output_v2/audit/test_per_family.csv`.")
+    else:
+        fig = go.Figure()
+        fig.add_trace(go.Bar(x=fam.scenario_type, y=fam.kick_rate,
+                             name="kick windows alarmed", marker_color="#1f4e9c"))
+        fig.add_trace(go.Bar(x=fam.scenario_type, y=fam.transient_rate,
+                             name="transient windows alarmed", marker_color="#e68c00"))
+        fig.update_layout(height=420, barmode="group", xaxis_title="",
+                          yaxis_title="share alarmed", xaxis_tickangle=-35,
+                          legend=dict(orientation="h", y=1.14))
+        st.plotly_chart(fig, width='stretch')
+        st.dataframe(fam, width='stretch', hide_index=True)
 
-    leaks = fam[(fam.transient_windows > 0) & (fam.transient_rate > 0)]
-    if leaks.empty:
-        st.success("✅ No transient window alarmed in any family at this threshold.")
-    else:
-        st.warning("⚠️ Transient alarms in: " + ", ".join(leaks.scenario_type))
-    missed = fam[(fam.kick_windows > 0) & (fam.kick_fired < fam.kick_windows)]
-    if missed.empty:
-        st.success("✅ Every kick window alarmed, in every scenario family.")
-    else:
-        st.warning("⚠️ Missed kick windows in: " + ", ".join(missed.scenario_type))
+        leaks = fam[(fam.transient_windows > 0) & (fam.transient_rate > 0)]
+        if leaks.empty:
+            st.success("✅ No transient window alarmed in any family at this threshold.")
+        else:
+            st.warning("⚠️ Transient alarms in: " + ", ".join(leaks.scenario_type))
+        missed = fam[(fam.kick_windows > 0) & (fam.kick_fired < fam.kick_windows)]
+        if missed.empty:
+            st.success("✅ Every kick window alarmed, in every scenario family.")
+        else:
+            st.warning("⚠️ Missed kick windows in: " + ", ".join(missed.scenario_type))
 
 # ------------------------------------------------------------------ own CSV
 with tab_upload:
