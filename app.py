@@ -35,6 +35,7 @@ import streamlit as st
 
 from ml import config as C
 from ml import data as D
+from ml.data import available_splits
 from ml import features as F
 from ml import metrics as M
 from ml.model import SCORE_COL, KickDetector
